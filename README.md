@@ -1,53 +1,41 @@
 # NeuroShield RT
 
-Runtime command protection for AI-driven Autonomous Mobile Robot simulations. A portable C++ safety core validates motion, freshness and controller sequence; rejected commands latch protective stop with zero effective output. Recovery is explicit. Linux simulation independently checks runtime publication age, order and session identity.
+NeuroShield RT evaluates motion requests for an in-memory robot simulator. Linux sends requests to an authenticated C++ service in a QNX 8.0 x86-64 guest. The simulator applies checked outputs and has a separate Linux downstream watchdog. The desktop Qt dashboard displays recorded requests, approved outputs, applied values and safety events.
 
-The repository has three logical areas:
+- [QNX SDP 8.0 and QEMU build and run](docs/QNX.md) describes the stationary target diagnostic and opt-in simulation target build.
+- [Architecture and implementation](docs/ARCHITECTURE.md) traces the two safety paths.
+- [Dashboard installation and recording playback](docs/DASHBOARD.md) uses recordings supplied by the operator.
+- [Source provenance](docs/PROVENANCE.md) describes the origin of this source snapshot.
 
-| Area | Contents |
-|---|---|
-| Project root | Canonical safety.hpp/safety.cpp, CMake/test.sh and common product/architecture/protocol documents |
-| [QNX](QNX/README.md) | QNX 8.0 development workflow and diagnostic cross-OS runtime integration |
-| [GenHacks](GenHacks/README.md) | Linux gateway/controller/simulator, portable core and integration tests, competition submission and historical evidence |
+## Linux build and core verification
 
-## Build and test
+Use CMake 3.20+, a C++17 compiler, Bash and Python 3.10+. From the repository root, choose an external build directory:
 
-Requires Linux, a C++17 compiler, CMake >=3.20, Python >=3.10, Bash and standard coreutils. No external Python packages. From the repository root:
-
-```sh
-NEUROSHIELD_BUILD_DIR=/tmp/neuroshield-rt-linux ./test.sh
+```bash
+build_dir="$(mktemp -d)"
+cmake -S . -B "$build_dir" -DCMAKE_BUILD_TYPE=Debug
+cmake --build "$build_dir" --parallel 2
+PYTHONDONTWRITEBYTECODE=1 ctest --test-dir "$build_dir" --output-on-failure
 ```
 
-The script works from any invoking working directory when called by absolute path. Its default build directory is external, derived from the checkout path and printed at startup; NEUROSHIELD_BUILD_DIR can select another external directory. In-source builds are rejected. Equivalent manual commands:
+The full suite includes local subprocess and IPC integration checks. In an environment that restricts IPC, use `ctest --test-dir "$build_dir" -R '^(core_|timing_|simulator_timing)'` for portable core and simulator timing tests. The Linux gateway builds from the root CMake project. QNX and optional host transport targets are defined in [QNX/CMakeLists.txt](QNX/CMakeLists.txt).
 
-```sh
-cmake -S . -B /tmp/neuroshield-rt-linux -DCMAKE_BUILD_TYPE=Debug
-cmake --build /tmp/neuroshield-rt-linux --parallel 2
-ctest --test-dir /tmp/neuroshield-rt-linux --output-on-failure
-```
+The portable core validates command limits, freshness and controller sequence. Rejected commands latch a protective stop with zero effective output and require explicit recovery. The Linux simulator independently checks the publication age, order and session.
+
+You can also run `NEUROSHIELD_BUILD_DIR="$build_dir" ./test.sh` to configure, build and test out of tree.
 
 ## Run the Linux simulation
 
-After the build above, from the repository root:
+After the Linux build, run these examples from the repository root. The normal scenario prints a CSV trajectory and can write an SVG to a path you choose.
 
-```sh
-python3 GenHacks/linux/simulator/demo.py --gateway /tmp/neuroshield-rt-linux/neuroshield_gateway --scenario normal --svg /tmp/neuroshield-trajectory.svg
-python3 GenHacks/linux/simulator/demo.py --gateway /tmp/neuroshield-rt-linux/neuroshield_gateway --scenario linear_overspeed
-python3 GenHacks/linux/simulator/demo.py --gateway /tmp/neuroshield-rt-linux/neuroshield_gateway --scenario runtime_loss
+```bash
+python3 GenHacks/linux/simulator/demo.py --gateway "$build_dir/neuroshield_gateway" --scenario normal --svg /tmp/neuroshield-trajectory.svg
+python3 GenHacks/linux/simulator/demo.py --gateway "$build_dir/neuroshield_gateway" --scenario linear_overspeed
+python3 GenHacks/linux/simulator/demo.py --gateway "$build_dir/neuroshield_gateway" --scenario runtime_loss
 ```
 
-The normal demo emits a CSV trajectory and optional SVG. Fault demos show protective stop or independent runtime-loss watchdog. [Linux demonstration instructions](GenHacks/docs/DEMO.md) include delayed-reader and delayed-stop regressions.
+The Linux gateway examples exercise the native Linux path. The [QNX guide](docs/QNX.md) covers target build and stationary diagnostics. The original project verified QNX 8.0 execution in QEMU. This source snapshot was checked on Linux and has yet to be rebuilt on QNX.
 
-## Current implementation and limits
+## Limits
 
-Functional Linux components: the single root C++ validator/state machine; dual receipt/evaluation acceleration checks; latched stop and owner recovery channel; bounded publication transport; session/order/generation-time checks; event-confirmed differential-drive simulator and independent 150 ms watchdog. The original 38 CTest entries remain registered. [Current verification status](VERIFICATION_STATUS.md) and [restructure report](RESTRUCTURE_REPORT.md) record actual fresh results.
-
-QNX cross-compilation is verified with installed SDP 8.0 / GCC 12.2.0: C/C++17 bootstrap, canonical core, portable test executables and the zero-only diagnostic runtime build successfully. Actual QNX 8.0.0 serial deployment/execution passes 40 target checks plus a local runtime smoke. The authenticated cross-OS challenge protocol and Linux consumer pass isolated tests, and the bridged Linux-host↔QNX-guest stationary/zero-output smoke passes. Nonzero motion remains inhibited pending adverse bridge testing and trust review. [QNX daily workflow](QNX/START_HERE.md), [current implementation report](QNX/docs/CROSS_OS_IMPLEMENTATION_REPORT.md), and [test results](QNX/docs/CROSS_OS_TEST_RESULTS.md) record verified status. No hardware safety, certification or hard real-time guarantee is claimed. Linux development remains independent of QNX licensing.
-
-## Documents and history
-
-Common documents: [PRD](PRD.md), [architecture](SYSTEM_ARCHITECTURE.md), [protocol](COMMUNICATION_PROTOCOL.md), [roadmap](DEVELOPMENT_ROADMAP.md), [decisions](DECISIONS.md), [protocol type ownership](PROTOCOL_TYPES.md).
-
-Historical audits and evidence: [Phase G](GenHacks/docs/audits/PHASE_G_CODE_AUDIT.md), [Phase H](GenHacks/docs/audits/PHASE_H_REMEDIATION_REPORT.md), [earlier rebuild history](GenHacks/docs/history/rebuild/REBUILD_REPORT.md), [ChatGPT resources](GenHacks/docs/history/chatgpt_project_resources/INDEX.md), [Phase 0 README](QNX/docs/history/README_PHASE0.md). Historical files are preserved byte-for-byte; their embedded old paths are not current instructions. [Path migration map](PATH_MIGRATION_MAP.md) resolves old locations and documents intentionally unchanged historical references. Checksummed archives and the pre-restructure snapshot are under GenHacks/docs/archive/.
-# NeuroShield_RT
-# NeuroShield_RT
+The QNX guest and simulator are development environments. The demonstrated watchdog paths have different owners: QNX can reject a received request and Linux can stop the simulator when approval fails to arrive. Moving QNX watchdog intervention remains unverified. This project presents simulation behavior without a hardware braking or safety-certification claim.
