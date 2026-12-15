@@ -8,7 +8,10 @@ if [ "$(uname -s)" != QNX ]; then
 fi
 case "$(uname -r)" in
     8.0*) ;;
-    *) echo 'BLOCKED: expected QNX OS 8.0' >&2; exit 3 ;;
+    *)
+        echo 'BLOCKED: expected QNX OS 8.0' >&2
+        exit 3
+        ;;
 esac
 cd "${1:?provide deployed executable directory}" || exit 3
 uname -a
@@ -20,7 +23,11 @@ run() {
     printf 'EXIT=%s COMMAND=' "$result"
     printf '%s ' "$@"
     printf '\n'
-    if [ "$result" -eq 0 ]; then passed=$((passed+1)); else failed=$((failed+1)); fi
+    if [ "$result" -eq 0 ]; then
+        passed=$((passed+1))
+    else
+        failed=$((failed+1))
+    fi
 }
 run ./qnx_hello_c
 run ./qnx_hello_cpp

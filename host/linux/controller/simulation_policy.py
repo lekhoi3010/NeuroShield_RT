@@ -1,4 +1,5 @@
 """One-use, owner-approved simulation leases. No hardware or production adapter."""
+
 import hashlib
 import hmac
 import json
@@ -10,7 +11,7 @@ import stat
 import time
 from simulator.robot import Robot
 
-CAP_LINEAR, CAP_ANGULAR = .05, .10
+CAP_LINEAR, CAP_ANGULAR = 0.05, 0.10
 DURATION_NS = 2_000_000_000
 APPROVAL_NS = 45_000_000_000
 _PURPOSE = 'neuroshield-simulation-only'
@@ -30,7 +31,12 @@ def read_private(path):
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
     try:
         info = os.fstat(fd)
-        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077 or info.st_size > 8192:
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or info.st_uid != os.geteuid()
+            or info.st_mode & 0o077
+            or info.st_size > 8192
+        ):
             raise PermissionError('invalid owner approval file')
         return os.read(fd, 8193)
     finally:
@@ -78,9 +84,16 @@ def issue_approval(store, binary_hash, *, purpose=_PURPOSE, clock=time.monotonic
     if len(key) != 32:
         raise PermissionError('invalid approval signing key')
     now = clock()
-    body = {'purpose': purpose, 'nonce': secrets.token_hex(16), 'session': secrets.token_hex(16),
-            'uid': os.geteuid(), 'boot': boot_id(), 'issued_ns': now,
-            'expires_ns': now + APPROVAL_NS, 'binary_sha256': binary_hash}
+    body = {
+        'purpose': purpose,
+        'nonce': secrets.token_hex(16),
+        'session': secrets.token_hex(16),
+        'uid': os.geteuid(),
+        'boot': boot_id(),
+        'issued_ns': now,
+        'expires_ns': now + APPROVAL_NS,
+        'binary_sha256': binary_hash,
+    }
     canonical = json.dumps(body, sort_keys=True, separators=(',', ':')).encode()
     envelope = {'body': body, 'mac': hmac.new(key, canonical, hashlib.sha256).hexdigest()}
     path = store / (body['nonce'] + '.json')
@@ -97,22 +110,35 @@ def consume_approval(path, store, binary_hash, *, purpose=_PURPOSE, clock=time.m
     body = envelope['body']
     key = read_private(store / 'approval.key')
     canonical = json.dumps(body, sort_keys=True, separators=(',', ':')).encode()
-    if len(key) != 32 or not hmac.compare_digest(envelope['mac'], hmac.new(key, canonical, hashlib.sha256).hexdigest()):
+    if len(key) != 32 or not hmac.compare_digest(
+        envelope['mac'], hmac.new(key, canonical, hashlib.sha256).hexdigest()
+    ):
         raise PermissionError('unsigned or modified owner approval')
     nonce = body['nonce']
     session = body.get('session', '')
-    if (not isinstance(nonce,str) or not isinstance(session,str) or path.name != nonce + '.json'
-            or len(nonce) != 32 or len(session) != 32
-            or any(ch not in '0123456789abcdef' for ch in nonce+session)):
+    if (
+        not isinstance(nonce, str)
+        or not isinstance(session, str)
+        or path.name != nonce + '.json'
+        or len(nonce) != 32
+        or len(session) != 32
+        or any(ch not in '0123456789abcdef' for ch in nonce + session)
+    ):
         raise PermissionError('invalid approval nonce')
     # Burn authentic attempts before checking expiry; an expired approval cannot
     # become usable after a clock rollback or process crash.
     write_exclusive(store / ('used-' + nonce), b'consumed\n')
     now = clock()
-    if (body['purpose'] != purpose or body['uid'] != os.geteuid() or body['boot'] != boot_id()
-            or body['binary_sha256'] != binary_hash or type(body['issued_ns']) is not int
-            or type(body['expires_ns']) is not int or not body['issued_ns'] <= now < body['expires_ns']
-            or body['expires_ns'] - body['issued_ns'] != APPROVAL_NS):
+    if (
+        body['purpose'] != purpose
+        or body['uid'] != os.geteuid()
+        or body['boot'] != boot_id()
+        or body['binary_sha256'] != binary_hash
+        or type(body['issued_ns']) is not int
+        or type(body['expires_ns']) is not int
+        or not body['issued_ns'] <= now < body['expires_ns']
+        or body['expires_ns'] - body['issued_ns'] != APPROVAL_NS
+    ):
         raise PermissionError('wrong, expired or incompatible owner approval')
     return ClaimedApproval(body, _PROOF, clock)
 
@@ -148,7 +174,13 @@ class MotionLease:
         return not self.closed
 
     def check(self, linear, angular, now=None):
-        if not self.valid(now) or not math.isfinite(linear) or not math.isfinite(angular) or abs(linear) > CAP_LINEAR or abs(angular) > CAP_ANGULAR:
+        if (
+            not self.valid(now)
+            or not math.isfinite(linear)
+            or not math.isfinite(angular)
+            or abs(linear) > CAP_LINEAR
+            or abs(angular) > CAP_ANGULAR
+        ):
             self.close()
             raise ValueError('simulation lease expired, revoked, or velocity cap exceeded')
 
@@ -158,6 +190,7 @@ class MotionLease:
 
 class SimulationRobot(Robot):
     """Fixed in-memory sink. No injectable actuator callback or device path."""
+
     def __init__(self, lease):
         super().__init__()
         self.lease = lease

@@ -1,4 +1,5 @@
 """Reproducible command mutations after sequence 1 stationary handshake."""
+
 PACKETS = {
     'linear_overspeed': ('CMD 1 2 0.6 0', 'LinearVelocity'),
     'angular_overspeed': ('CMD 1 2 0 1.1', 'AngularVelocity'),

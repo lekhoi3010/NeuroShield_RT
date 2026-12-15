@@ -3,13 +3,22 @@
 All values originate in existing telemetry/capture readers. A viewer clock moves
 only the playback cursor, never a robot, lease, watchdog or QNX connection.
 """
+
 import copy
 from collections import deque
 from pathlib import Path
 import time
 
-from monitoring.amr_view import (PresentationPlayback, capture, default_recording,
-                                series, summary, event_rows, scenario_state, STATE)
+from monitoring.amr_view import (
+    PresentationPlayback,
+    capture,
+    default_recording,
+    series,
+    summary,
+    event_rows,
+    scenario_state,
+    STATE,
+)
 from simulator.telemetry import ViewState, UNAVAILABLE
 
 MAX_EVENTS = 20000
@@ -40,7 +49,7 @@ class DashboardModel:
         if len(events) > MAX_EVENTS:
             raise ValueError('capture exceeds 20000 events; original evidence is untouched')
         playback = PresentationPlayback(events)
-        playback.speed = .5
+        playback.speed = 0.5
         playback.seek(playback.duration if at_end else 0)
         self.events = deque(copy.deepcopy(events), maxlen=MAX_EVENTS)
         self.state = playback.state
@@ -102,7 +111,7 @@ class DashboardModel:
     def set_speed(self, speed):
         if self.active:
             raise RuntimeError('playback speed cannot affect a live scenario')
-        if speed not in (.25, .5, 1., 2., 4.):
+        if speed not in (0.25, 0.5, 1.0, 2.0, 4.0):
             raise ValueError('unsupported playback speed')
         if self.playback:
             self.playback.speed = speed
@@ -130,29 +139,41 @@ class DashboardModel:
             raise ValueError('unknown telemetry channel')
         sample = getattr(self.state, name)
         if sample is None:
-            return dict(availability=UNAVAILABLE, linear=None, angular=None, ns=None, origin=UNAVAILABLE)
+            return dict(
+                availability=UNAVAILABLE, linear=None, angular=None, ns=None, origin=UNAVAILABLE
+            )
         sample = copy.deepcopy(sample)
         if self.mode == 'LIVE':
             now = time.monotonic_ns() if now_ns is None else now_ns
             stamp = sample.get('ns')
-            stale = (stamp is None or self.last_feed_ns is None or now < stamp
-                     or now-stamp > DISPLAY_STALE_NS or now-self.last_feed_ns > DISPLAY_STALE_NS)
+            stale = (
+                stamp is None
+                or self.last_feed_ns is None
+                or now < stamp
+                or now - stamp > DISPLAY_STALE_NS
+                or now - self.last_feed_ns > DISPLAY_STALE_NS
+            )
             sample['availability'] = 'STALE' if stale else 'OBSERVED'
         else:
-            sample['availability'] = 'RECORDED' if sample.get('ns') is not None else 'RECORDED · TIME UNAVAILABLE'
+            sample['availability'] = (
+                'RECORDED' if sample.get('ns') is not None else 'RECORDED · TIME UNAVAILABLE'
+            )
         return sample
 
     def curves(self):
         if self._series_generation != self._generation:
             raw = series(self.events)
-            self._series_cache = {key:{axis:points[-MAX_POINTS:] for axis,points in axes.items()}
-                                  for key,axes in raw.items()}
+            self._series_cache = {
+                key: {axis: points[-MAX_POINTS:] for axis, points in axes.items()}
+                for key, axes in raw.items()
+            }
             self._series_generation = self._generation
         return self._series_cache
 
     def rows(self):
-        return event_rows(self.events, self.origin,
-                          self.state.current_ns if self.playback else None)[-MAX_ROWS:]
+        return event_rows(
+            self.events, self.origin, self.state.current_ns if self.playback else None
+        )[-MAX_ROWS:]
 
     def observed_summary(self):
         return summary(self.events, self.result)
@@ -174,14 +195,19 @@ class DashboardModel:
         # A normal stop, closed gate or watchdog is NOT an E-stop observation.
         events = [e for e in self.events if e.get('kind') in ('emergency_stop', 'estop_observed')]
         if self.playback:
-            events = [e for e in events if e.get('ns') is not None and self.state.current_ns is not None
-                      and e['ns'] <= self.state.current_ns]
+            events = [
+                e
+                for e in events
+                if e.get('ns') is not None
+                and self.state.current_ns is not None
+                and e['ns'] <= self.state.current_ns
+            ]
         return events[-1] if events else None
 
 
 def recording_paths():
-    paths = list((STATE/'phase3a'/'telemetry').glob('*.jsonl'))
-    paths = sorted(paths, key=lambda p:p.stat().st_mtime_ns, reverse=True)[:100]
+    paths = list((STATE / 'phase3a' / 'telemetry').glob('*.jsonl'))
+    paths = sorted(paths, key=lambda p: p.stat().st_mtime_ns, reverse=True)[:100]
     fallback = default_recording()
     if fallback.is_file() and fallback not in paths:
         paths.append(fallback)

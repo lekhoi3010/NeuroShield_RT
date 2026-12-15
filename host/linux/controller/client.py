@@ -1,6 +1,7 @@
 """Bounded local transport. This owner holds the separate recovery descriptor.
 Hand command producers only send(); recovery health/ack remain owner assertions.
 """
+
 import os
 import queue
 import secrets
@@ -18,13 +19,20 @@ class Gateway:
         self.session = secrets.token_hex(16)
         self.started_ns = time.monotonic_ns()
         read_fd, self._control_fd = os.pipe()
-        env = dict(os.environ, NEUROSHIELD_SESSION=self.session,
-                   NEUROSHIELD_CONTROL_FD=str(read_fd))
+        env = dict(
+            os.environ, NEUROSHIELD_SESSION=self.session, NEUROSHIELD_CONTROL_FD=str(read_fd)
+        )
         try:
-            self.process = subprocess.Popen([executable], stdin=subprocess.PIPE,
-                                            stdout=subprocess.PIPE, text=True,
-                                            encoding='ascii', bufsize=1,
-                                            env=env, pass_fds=(read_fd,))
+            self.process = subprocess.Popen(
+                [executable],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                text=True,
+                encoding='ascii',
+                bufsize=1,
+                env=env,
+                pass_fds=(read_fd,),
+            )
         except BaseException:
             os.close(self._control_fd)
             raise
@@ -73,8 +81,7 @@ class Gateway:
         """Trusted supervisor only: these booleans are not health measurements."""
         if type(acknowledge) is not bool or type(healthy) is not bool:
             raise ValueError('explicit boolean owner assertions required')
-        self._write(self._control_fd,
-                    f'RECOVER 1 {sequence} 0 0 {int(acknowledge)} {int(healthy)}')
+        self._write(self._control_fd, f'RECOVER 1 {sequence} 0 0 {int(acknowledge)} {int(healthy)}')
 
     def drain(self, robot=None):
         if robot is not None and robot.session is None:

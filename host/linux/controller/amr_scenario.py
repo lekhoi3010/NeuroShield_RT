@@ -3,6 +3,7 @@
 These profiles never authorize an actuator. The Phase 2 runner retains both
 existing nonzero-output gates and uses the authenticated QNX path exclusively.
 """
+
 import math
 
 from controller.qnx_link import Sample
@@ -36,6 +37,7 @@ def demand(scenario, elapsed):
 
 class ScenarioSource:
     """Wrap the existing 200 Hz source without queues or fabricated timestamps."""
+
     def __init__(self, base, scenario, started_ns, observer=None):
         if scenario not in SCENARIOS:
             raise ValueError('unknown AMR scenario')
@@ -49,10 +51,16 @@ class ScenarioSource:
             if self.observer is not None:
                 self.observer(result)
             return result
-        healthy, linear, angular = demand(self.scenario, (sample.sampled_ns - self.started_ns) / 1e9)
-        result = Sample(sample.source_sequence, sample.healthy and healthy,
-                        linear if sample.healthy and healthy else 0.0,
-                        angular if sample.healthy and healthy else 0.0, sample.sampled_ns)
+        healthy, linear, angular = demand(
+            self.scenario, (sample.sampled_ns - self.started_ns) / 1e9
+        )
+        result = Sample(
+            sample.source_sequence,
+            sample.healthy and healthy,
+            linear if sample.healthy and healthy else 0.0,
+            angular if sample.healthy and healthy else 0.0,
+            sample.sampled_ns,
+        )
         if self.observer is not None:
             self.observer(result)
         return result

@@ -4,7 +4,10 @@ qnx_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 repo_dir="$(dirname -- "$qnx_dir")"
 build_dir="$(realpath -m -- "${1:-${NEUROSHIELD_QNX_BUILD_DIR:-$HOME/.cache/neuroshield-build/qnx-current}}")"
 case "$build_dir/" in
-  "$repo_dir/"*) echo "Build directory must be outside the source tree" >&2; exit 2 ;;
+  "$repo_dir/"*)
+    echo "Build directory must be outside the source tree" >&2
+    exit 2
+    ;;
 esac
 mkdir -p "$build_dir/logs"
 build_log="$build_dir/logs/build-$(date -u +%Y%m%dT%H%M%S)-$$.log"

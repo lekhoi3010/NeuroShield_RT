@@ -2,6 +2,7 @@
 Pose advances to fresh publication generation times; never extrapolate through a
 pending stop. This is a simulation timeline, not physical actuator dynamics.
 """
+
 import json
 import math
 import re
@@ -10,7 +11,7 @@ import time
 
 class Robot:
     def __init__(self, timeout=0.15):
-        if not math.isfinite(timeout) or timeout <= 0 or timeout > .15:
+        if not math.isfinite(timeout) or timeout <= 0 or timeout > 0.15:
             raise ValueError('watchdog must be positive and at most 150 ms')
         self.timeout_ns = int(timeout * 1_000_000_000)
         self.x = self.y = self.theta = 0.0
@@ -26,9 +27,14 @@ class Robot:
         """Explicit supervisor operation on restart, never taken from wire data.
         Owner must launch a new runtime with a new random session. Pose is retained.
         """
-        if (not isinstance(session, str) or not re.fullmatch('[0-9a-f]{32}', session)
-                or session == self.session or type(started_ns) is not int
-                or started_ns < 0 or started_ns > time.monotonic_ns()):
+        if (
+            not isinstance(session, str)
+            or not re.fullmatch('[0-9a-f]{32}', session)
+            or session == self.session
+            or type(started_ns) is not int
+            or started_ns < 0
+            or started_ns > time.monotonic_ns()
+        ):
             raise ValueError('invalid new runtime binding')
         self.session = session
         self.start_ns = started_ns
@@ -60,22 +66,32 @@ class Robot:
             o = json.loads(line)
             stamp, publication = o['generated_ns'], o['publication']
             v, w = o['linear'], o['angular']
-            if (self.session is None or self.link_latched
-                    or type(o['version']) is not int or o['version'] != 2
-                    or o['session'] != self.session
-                    or type(stamp) is not int or stamp < self.start_ns or stamp > now
-                    or now - stamp >= self.timeout_ns
-                    or (self.generated_ns is not None and stamp < self.generated_ns)
-                    or type(publication) is not int or not self.publication < publication <= 2**64-1
-                    or type(o['sequence']) is not int or not 0 <= o['sequence'] <= 2**64-1
-                    or o['state'] not in ('ready', 'stopped')
-                    or not isinstance(o['fault'], str)
-                    or (o['state'] == 'ready' and o['fault'] != 'None')
-                    or (o['state'] == 'stopped' and o['fault'] == 'None')
-                    or type(v) not in (int, float) or type(w) not in (int, float)
-                    or not math.isfinite(v) or not math.isfinite(w)
-                    or (o['state'] == 'stopped' and (v != 0 or w != 0))
-                    or (not self.armed and (o['state'] != 'ready' or v != 0 or w != 0))):
+            if (
+                self.session is None
+                or self.link_latched
+                or type(o['version']) is not int
+                or o['version'] != 2
+                or o['session'] != self.session
+                or type(stamp) is not int
+                or stamp < self.start_ns
+                or stamp > now
+                or now - stamp >= self.timeout_ns
+                or (self.generated_ns is not None and stamp < self.generated_ns)
+                or type(publication) is not int
+                or not self.publication < publication <= 2**64 - 1
+                or type(o['sequence']) is not int
+                or not 0 <= o['sequence'] <= 2**64 - 1
+                or o['state'] not in ('ready', 'stopped')
+                or not isinstance(o['fault'], str)
+                or (o['state'] == 'ready' and o['fault'] != 'None')
+                or (o['state'] == 'stopped' and o['fault'] == 'None')
+                or type(v) not in (int, float)
+                or type(w) not in (int, float)
+                or not math.isfinite(v)
+                or not math.isfinite(w)
+                or (o['state'] == 'stopped' and (v != 0 or w != 0))
+                or (not self.armed and (o['state'] != 'ready' or v != 0 or w != 0))
+            ):
                 raise ValueError('invalid, expired or replayed publication')
         except (ValueError, KeyError, TypeError, OverflowError):
             self.transport_fault()
@@ -103,8 +119,17 @@ class Robot:
         crosses this boundary and this method independently preserves the
         simulator's session/publication/watchdog checks.
         """
-        fields = ('session', 'query_sequence', 'publication', 'accepted_sequence',
-                  'state', 'fault', 'linear', 'angular', 'received_ns')
+        fields = (
+            'session',
+            'query_sequence',
+            'publication',
+            'accepted_sequence',
+            'state',
+            'fault',
+            'linear',
+            'angular',
+            'received_ns',
+        )
         if any(not hasattr(output, name) for name in fields):
             self.transport_fault()
             return False

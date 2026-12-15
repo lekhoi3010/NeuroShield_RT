@@ -6,7 +6,10 @@ build_dir="${NEUROSHIELD_SIM_BUILD_DIR:-$HOME/.cache/neuroshield-build/phase2b/q
 build_dir="$(realpath -m -- "$build_dir")"
 case "$build_dir/" in
   "$HOME/.cache/neuroshield-build/phase2b/"*) ;;
-  *) echo 'Refusing to overwrite a baseline build; use the phase2b build directory' >&2; exit 3 ;;
+  *)
+    echo 'Refusing to overwrite a baseline build; use the phase2b build directory' >&2
+    exit 3
+    ;;
 esac
 mkdir -p "$build_dir/logs"
 log="$build_dir/logs/prepare-$(date -u +%Y%m%dT%H%M%S)-$$.log"

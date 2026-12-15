@@ -1,4 +1,5 @@
 """Freshness tests for the asynchronous simulation controller source."""
+
 import sys
 import time
 import unittest
@@ -13,11 +14,9 @@ class ControllerSourceTests(unittest.TestCase):
         source = SimulatedControllerSource('stationary')
         try:
             first_challenge_ns = time.monotonic_ns()
-            first = source.sample_after_challenge('a' * 32, 1, 1, 'b' * 32,
-                                                  first_challenge_ns)
+            first = source.sample_after_challenge('a' * 32, 1, 1, 'b' * 32, first_challenge_ns)
             second_challenge_ns = time.monotonic_ns()
-            second = source.sample_after_challenge('a' * 32, 2, 2, 'c' * 32,
-                                                   second_challenge_ns)
+            second = source.sample_after_challenge('a' * 32, 2, 2, 'c' * 32, second_challenge_ns)
             self.assertGreaterEqual(first.sampled_ns, first_challenge_ns)
             self.assertGreaterEqual(second.sampled_ns, second_challenge_ns)
             self.assertGreater(second.source_sequence, first.source_sequence)
@@ -28,14 +27,16 @@ class ControllerSourceTests(unittest.TestCase):
     def test_source_restart_uses_a_new_acquisition_epoch(self):
         first_source = SimulatedControllerSource('stationary')
         try:
-            first = first_source.sample_after_challenge('a' * 32, 1, 1, 'b' * 32,
-                                                         time.monotonic_ns())
+            first = first_source.sample_after_challenge(
+                'a' * 32, 1, 1, 'b' * 32, time.monotonic_ns()
+            )
         finally:
             first_source.close()
         replacement = SimulatedControllerSource('stationary')
         try:
-            second = replacement.sample_after_challenge('f' * 32, 1, 1, 'd' * 32,
-                                                        time.monotonic_ns())
+            second = replacement.sample_after_challenge(
+                'f' * 32, 1, 1, 'd' * 32, time.monotonic_ns()
+            )
             self.assertGreater(second.source_sequence, 0)
             self.assertGreaterEqual(second.sampled_ns, replacement.started_ns)
             self.assertGreater(second.sampled_ns, first.sampled_ns)
