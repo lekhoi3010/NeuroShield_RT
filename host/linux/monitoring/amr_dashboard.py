@@ -13,7 +13,7 @@ if '--offscreen' in sys.argv:
     os.environ['QT_QPA_PLATFORM'] = 'offscreen'
 os.environ.setdefault('PYQTGRAPH_QT_LIB', 'PySide6')
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT/'GenHacks/linux'))
+sys.path.insert(0, str(ROOT/'host/linux'))
 
 from PySide6.QtCore import Qt, QTimer, QPointF, QRectF, QSize, QAbstractTableModel, QModelIndex, Slot, QSortFilterProxyModel
 from PySide6.QtGui import QColor, QPainter, QPen, QBrush, QPainterPath, QPolygonF, QTransform, QIcon, QPixmap, QFont

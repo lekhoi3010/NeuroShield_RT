@@ -22,7 +22,7 @@ STATE = Path(os.environ.get(
     'QNX_DEV_STATE',
     Path.home() / '.cache/neuroshield-qnx-dev' / hashlib.sha256(str(ROOT).encode()).hexdigest()[:12] / 'managed'
 )).resolve()
-sys.path.insert(0,str(ROOT/'GenHacks/linux'))
+sys.path.insert(0,str(ROOT/'host/linux'))
 from controller.qnx_link import QnxLink, Sample, wait_for_ready, socket_error
 from simulator.robot import Robot
 

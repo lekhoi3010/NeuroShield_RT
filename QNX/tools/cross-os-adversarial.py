@@ -29,7 +29,7 @@ import time
 import traceback
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'GenHacks/linux'))
+sys.path.insert(0, str(ROOT / 'host/linux'))
 from controller.qnx_link import QnxLink, Sample, sign, verify, QUERY_TIMEOUT_NS
 from controller.simulated_source import SimulatedControllerSource
 from simulator.robot import Robot

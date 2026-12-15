@@ -8,7 +8,7 @@ from pathlib import Path
 import statistics
 
 ROOT = Path(__file__).resolve().parents[3]
-DEFAULT = ROOT/'GenHacks/docs/phase3b/acceptance-freezes/phase3b-final-20261121T072800Z'
+DEFAULT = ROOT/'host/docs/phase3b/acceptance-freezes/phase3b-final-20261121T072800Z'
 PIN = '4681b4e9535b29081b99c4e1346e327062c6a3b280c6e736be77e335884b5060'
 RECEIPT_PIN = 'ed70905c9da11ba1aa9959a5087095f7514b8f706d7556015b54faec492f14e3'
 LIMITS = ['Simulation recordings only; no hard real-time guarantee or hardware safety certification.',
@@ -193,9 +193,9 @@ def export(data,out):
     (out/'REPORT.md').write_text('\n'.join(lines)+'\n');(out/'TRACEABILITY.md').write_text('\n'.join(trace)+'\n')
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',type=Path,default=ROOT/'GenHacks/docs/phase3c/generated');p.add_argument('--verify-replay',action='store_true');p.add_argument('--baseline',type=Path,help='Fail if canonical analysis differs from an existing analysis.json');a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',type=Path,default=ROOT/'host/docs/phase3c/generated');p.add_argument('--verify-replay',action='store_true');p.add_argument('--baseline',type=Path,help='Fail if canonical analysis differs from an existing analysis.json');a=p.parse_args()
     destination=a.output.resolve()
-    if not (destination.is_relative_to((ROOT/'GenHacks/docs/phase3c').resolve()) or destination.is_relative_to(Path('/tmp'))):raise ValueError('Output must be under phase3c or /tmp')
+    if not (destination.is_relative_to((ROOT/'host/docs/phase3c').resolve()) or destination.is_relative_to(Path('/tmp'))):raise ValueError('Output must be under phase3c or /tmp')
     data=analyze()
     if a.verify_replay and canonical(data)!=canonical(analyze()):raise ValueError('Replay differs')
     if a.baseline and a.baseline.read_bytes()!=canonical(data):raise ValueError('Baseline/source/derived results changed')

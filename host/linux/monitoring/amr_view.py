@@ -15,7 +15,7 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / 'GenHacks/linux'))
+sys.path.insert(0, str(ROOT / 'host/linux'))
 from simulator.telemetry import Playback, ViewState, UNAVAILABLE, FORMAT, load_recording, private_folder
 
 STATE = Path(os.environ.get('QNX_DEV_STATE', Path.home()/'.cache/neuroshield-qnx-dev'/hashlib.sha256(str(ROOT).encode()).hexdigest()[:12]/'managed')).resolve()

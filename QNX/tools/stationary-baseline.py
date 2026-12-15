@@ -40,13 +40,13 @@ def sha256(path):
 
 def source_snapshot():
     files = {ROOT / 'CMakeLists.txt', ROOT / 'safety.cpp', ROOT / 'safety.hpp', ROOT / 'QNX/CMakeLists.txt'}
-    for directory in ('QNX/runtime', 'QNX/platform', 'QNX/tests', 'GenHacks/tests/core'):
+    for directory in ('QNX/runtime', 'QNX/platform', 'QNX/tests', 'host/tests/core'):
         files.update(p for p in (ROOT / directory).rglob('*')
                      if p.is_file() and p.suffix in {'.c', '.cpp', '.h', '.hpp', '.cmake'})
     for name in ('QNX/tools/build.sh', 'QNX/tools/dev.py', 'QNX/tools/guest_verify.sh',
                  'QNX/tools/stationary-baseline.py', 'QNX/tools/cross-os-smoke.py',
-                 'QNX/tools/cross-os-adversarial.py', 'GenHacks/linux/controller/qnx_link.py',
-                 'GenHacks/linux/controller/simulated_source.py', 'GenHacks/linux/simulator/robot.py'):
+                 'QNX/tools/cross-os-adversarial.py', 'host/linux/controller/qnx_link.py',
+                 'host/linux/controller/simulated_source.py', 'host/linux/simulator/robot.py'):
         files.add(ROOT / name)
     return {'root': str(ROOT), 'files': {str(p.relative_to(ROOT)): sha256(p) for p in sorted(files)}}
 

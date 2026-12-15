@@ -29,12 +29,12 @@ You can also run `NEUROSHIELD_BUILD_DIR="$build_dir" ./test.sh` to configure, bu
 After the Linux build, run these examples from the repository root. The normal scenario prints a CSV trajectory and can write an SVG to a path you choose.
 
 ```bash
-python3 GenHacks/linux/simulator/demo.py --gateway "$build_dir/neuroshield_gateway" --scenario normal --svg /tmp/neuroshield-trajectory.svg
-python3 GenHacks/linux/simulator/demo.py --gateway "$build_dir/neuroshield_gateway" --scenario linear_overspeed
-python3 GenHacks/linux/simulator/demo.py --gateway "$build_dir/neuroshield_gateway" --scenario runtime_loss
+python3 host/linux/simulator/demo.py --gateway "$build_dir/neuroshield_gateway" --scenario normal --svg /tmp/neuroshield-trajectory.svg
+python3 host/linux/simulator/demo.py --gateway "$build_dir/neuroshield_gateway" --scenario linear_overspeed
+python3 host/linux/simulator/demo.py --gateway "$build_dir/neuroshield_gateway" --scenario runtime_loss
 ```
 
-The Linux gateway examples exercise the native Linux path. The [QNX guide](docs/QNX.md) covers target build and stationary diagnostics. The original project verified QNX 8.0 execution in QEMU. This source snapshot was checked on Linux and has yet to be rebuilt on QNX.
+The Linux gateway examples exercise the native Linux path. The [QNX guide](docs/QNX.md) covers target build and stationary diagnostics. The original project verified QNX 8.0 execution in QEMU. The source was tested on Linux and cross-built for QNX 8.0. Execution of the renamed revision on QNX remains unverified.
 
 ## Limits
 

@@ -22,7 +22,7 @@ import tempfile
 import time
 
 ROOT=Path(__file__).resolve().parents[2]
-sys.path.insert(0,str(ROOT/'GenHacks/linux'))
+sys.path.insert(0,str(ROOT/'host/linux'))
 from controller.simulation_policy import issue_approval, consume_approval, SimulationRobot, private_directory
 from controller.qnx_link import QnxLink, wait_for_ready, QUERY_TIMEOUT_NS
 from controller.simulated_source import SimulatedControllerSource
@@ -45,7 +45,7 @@ def digest(path):
 
 def sources():
     paths=[ROOT/'safety.cpp',ROOT/'safety.hpp',ROOT/'QNX/CMakeLists.txt',ROOT/'CMakeLists.txt']
-    for directory in ('QNX/runtime','QNX/platform','QNX/tests','GenHacks/linux/controller','GenHacks/linux/simulator'):
+    for directory in ('QNX/runtime','QNX/platform','QNX/tests','host/linux/controller','host/linux/simulator'):
         paths.extend(p for p in (ROOT/directory).rglob('*') if p.is_file() and p.suffix in ('.cpp','.hpp','.h','.cmake','.py'))
     paths.extend(ROOT/'QNX/tools'/name for name in ('controlled-simulation.py','build-simulation.sh','cross-os-adversarial.py','cross-os-smoke.py','dev.py','phase2c-deploy.py','phase2c-zero-validate.py'))
     return {str(p.relative_to(ROOT)):digest(p) for p in sorted(set(paths))}

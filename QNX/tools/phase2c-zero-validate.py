@@ -24,7 +24,7 @@ TOOLS = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location('phase2c_deployment', TOOLS / 'phase2c-deploy.py')
 deploy = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(deploy)
-sys.path.insert(0, str(TOOLS.parents[1] / 'GenHacks/linux'))
+sys.path.insert(0, str(TOOLS.parents[1] / 'host/linux'))
 from controller.qnx_link import QnxLink, Sample, sign, verify, wait_for_ready, QUERY_TIMEOUT_NS
 from simulator.robot import Robot
 

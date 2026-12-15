@@ -8,7 +8,7 @@ import tempfile
 import time
 import unittest
 from unittest.mock import patch,Mock
-ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'GenHacks/linux'))
+ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'host/linux'))
 from monitoring.gui_authorization import GuiConsent,launch_gui_scenario
 from monitoring.amr_dashboard import QApplication,Dashboard,SimulationConfirmation,QDialog
 from controller.simulation_policy import DURATION_NS,CAP_LINEAR,CAP_ANGULAR
@@ -47,7 +47,7 @@ class AdapterTests(unittest.TestCase):
     def test_real_unchanged_cli_issuer_over_private_pty(self):
         # Exercises original /dev/tty exact-match, signed ticket and consume,
         # while replacing the scenario with a child that never contacts QNX.
-        script=('import sys; sys.path.insert(0,'+repr(str(ROOT/'GenHacks/linux'))+'); '
+        script=('import sys; sys.path.insert(0,'+repr(str(ROOT/'host/linux'))+'); '
                 'from controller.simulation_policy import issue_approval,consume_approval; '
                 'from pathlib import Path; store=Path('+repr(str(Path(self.tmp.name)/'tickets'))+'); '
                 'p=issue_approval(store,"a"*64); c=consume_approval(p,store,"a"*64); '
@@ -67,7 +67,7 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(len(list((Path(self.tmp.name)/'tickets').glob('used-*'))),1)
     def test_crash_before_confirmation_delivery_grants_no_ticket(self):
         # Closing the GUI-owned PTY cannot answer the original CLI prompt.
-        script=('import sys,time; sys.path.insert(0,'+repr(str(ROOT/'GenHacks/linux'))+'); '
+        script=('import sys,time; sys.path.insert(0,'+repr(str(ROOT/'host/linux'))+'); '
                 'from controller.simulation_policy import issue_approval; '
                 'from pathlib import Path; issue_approval(Path('+repr(str(Path(self.tmp.name)/'never-issued'))+'),"a"*64)')
         consent=GuiConsent(self.build,self.target)

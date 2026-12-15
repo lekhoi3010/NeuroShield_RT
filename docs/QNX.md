@@ -4,7 +4,7 @@ The documented target is QNX Neutrino 8.0.0 x86-64 in QEMU on a Linux host. Prep
 
 ## Existing stationary diagnostic workflow
 
-The original project verified this serial-only TCG workflow. The staged source has had no fresh QNX build or launch. Use the same environment paths in both host terminals and run commands from the candidate root. Replace the example paths before use. Use a new state directory and external build directory on a user account without the optional installed NeuroShield systemd user unit. The launch helper refuses direct TCG startup when that unit owns the guest lifecycle.
+The original project verified this serial-only TCG workflow. The repository preparation was cross-built with QNX SDP 8.0. The resulting binaries have no recorded guest execution in this preparation. Use the same environment paths in both host terminals and run commands from the candidate root. Replace the example paths before use. Use a new state directory and external build directory on a user account without the optional installed NeuroShield systemd user unit. The launch helper refuses direct TCG startup when that unit owns the guest lifecycle.
 
 ```bash
 export QNX_SDP_ROOT=/path/to/qnx800
