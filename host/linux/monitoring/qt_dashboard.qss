@@ -1,0 +1,260 @@
+QMainWindow, QWidget#Root {
+    background: #111217;
+    color: #d8d9da;
+}
+QWidget {
+    color: #d8d9da;
+    font-family: "DejaVu Sans";
+    font-size: 12px;
+}
+QFrame#Rail {
+    background: #181b1f;
+    border-right: 1px solid #30343b;
+}
+QFrame#Panel, QFrame#ChannelCard {
+    background: #181b1f;
+    border: 1px solid #30343b;
+    border-radius: 3px;
+}
+QFrame#Footer, QFrame#Variables {
+    background: #181b1f;
+    border: 1px solid #30343b;
+    border-radius: 3px;
+}
+QLabel {
+    background: transparent;
+    border: none;
+}
+QLabel#Brand {
+    font-size: 17px;
+    font-weight: 600;
+    color: #f0f0f0;
+}
+QLabel#PageTitle {
+    font-size: 15px;
+    font-weight: 600;
+    color: #f0f0f0;
+}
+QLabel#PanelTitle {
+    font-size: 12px;
+    font-weight: 600;
+    color: #e8e9ea;
+}
+QLabel#Muted, QLabel#Eyebrow {
+    color: #9da4af;
+    font-size: 11px;
+}
+QLabel#BigValue {
+    font-family: "DejaVu Sans Mono";
+    font-size: 19px;
+    font-weight: 500;
+}
+QLabel#AngularValue {
+    font-family: "DejaVu Sans Mono";
+    font-size: 11px;
+    color: #9da4af;
+}
+QLabel#Badge {
+    background: #22252b;
+    border: 1px solid #3a3f48;
+    border-radius: 3px;
+    padding: 3px 7px;
+    font-size: 10px;
+}
+QLabel#Badge[level="info"] {
+    color: #8ab8ff;
+    border-color: #36557d;
+    background: #1a2739;
+}
+QLabel#Badge[level="pass"] {
+    color: #96ce8f;
+    border-color: #3b5d37;
+    background: #1c2b1c;
+}
+QLabel#Badge[level="warning"] {
+    color: #ffb357;
+    border-color: #735332;
+    background: #32291d;
+}
+QLabel#Badge[level="fail"] {
+    color: #ff8290;
+    border-color: #813643;
+    background: #342027;
+}
+QPushButton, QToolButton {
+    background: #252930;
+    border: 1px solid #3a3f48;
+    border-radius: 3px;
+    padding: 5px 9px;
+    color: #d8d9da;
+}
+QPushButton:hover, QToolButton:hover {
+    background: #303640;
+    border-color: #606a78;
+}
+QPushButton:disabled, QToolButton:disabled {
+    color: #626974;
+    background: #1c1f24;
+    border-color: #30343b;
+}
+QPushButton#Run {
+    color: #f2f5fa;
+    background: #315a8a;
+    border-color: #426c9c;
+}
+QPushButton#Run:disabled {
+    color: #727c89;
+    background: #222a35;
+    border-color: #354152;
+}
+QPushButton#Nav {
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-left: 2px solid transparent;
+    padding: 9px 8px;
+    color: #acb2bc;
+}
+QPushButton#Nav[active="true"] {
+    color: #c3dbff;
+    background: #242d3a;
+    border-left-color: #5794f2;
+}
+QPushButton#Nav:hover {
+    color: #f0f0f0;
+    background: #272c34;
+}
+QComboBox {
+    background: #22252b;
+    border: 1px solid #3a3f48;
+    border-radius: 3px;
+    padding: 4px 7px;
+    min-height: 18px;
+}
+QComboBox:disabled {
+    color: #727985;
+    border-color: #30343b;
+}
+QComboBox::drop-down {
+    border: none;
+    width: 18px;
+}
+QComboBox QAbstractItemView {
+    background: #22252b;
+    color: #d8d9da;
+    selection-background-color: #30496b;
+}
+QLineEdit {
+    background: #111217;
+    border: 1px solid #3a3f48;
+    border-radius: 3px;
+    padding: 5px 7px;
+    selection-background-color: #30496b;
+}
+QCheckBox {
+    color: #acb2bc;
+    spacing: 5px;
+}
+QCheckBox::indicator {
+    width: 12px;
+    height: 12px;
+    border: 1px solid #606a78;
+    border-radius: 2px;
+    background: #111217;
+}
+QCheckBox::indicator:checked {
+    background: #5794f2;
+    border-color: #8ab8ff;
+}
+QTabWidget::pane {
+    border: none;
+    background: transparent;
+}
+QTabBar::tab {
+    background: transparent;
+    padding: 7px 11px;
+    color: #9da4af;
+    border-bottom: 2px solid transparent;
+}
+QTabBar::tab:selected {
+    color: #e8e9ea;
+    border-bottom-color: #5794f2;
+}
+QTableView, QTableWidget {
+    background: #181b1f;
+    alternate-background-color: #1d2025;
+    border: none;
+    gridline-color: #30343b;
+    color: #d8d9da;
+    selection-background-color: #293d58;
+    selection-color: #f0f0f0;
+}
+QHeaderView::section {
+    background: #22252b;
+    color: #acb2bc;
+    border: none;
+    border-bottom: 1px solid #3a3f48;
+    padding: 6px;
+    font-size: 11px;
+}
+QPlainTextEdit {
+    background: #141619;
+    border: 1px solid #30343b;
+    border-radius: 2px;
+    color: #b5bdc9;
+    padding: 6px;
+    font-family: "DejaVu Sans Mono";
+    font-size: 11px;
+}
+QScrollArea {
+    border: none;
+    background: transparent;
+}
+QScrollBar:vertical {
+    background: #181b1f;
+    width: 8px;
+    margin: 0;
+}
+QScrollBar::handle:vertical {
+    background: #444c58;
+    border-radius: 2px;
+    min-height: 24px;
+}
+QScrollBar:horizontal {
+    background: #181b1f;
+    height: 8px;
+    margin: 0;
+}
+QScrollBar::handle:horizontal {
+    background: #444c58;
+    border-radius: 2px;
+    min-width: 24px;
+}
+QScrollBar::add-line, QScrollBar::sub-line {
+    height: 0;
+    width: 0;
+}
+QSlider::groove:horizontal {
+    background: #3a3f48;
+    height: 3px;
+}
+QSlider::sub-page:horizontal {
+    background: #5794f2;
+}
+QSlider::handle:horizontal {
+    background: #d8d9da;
+    border: 1px solid #5794f2;
+    height: 9px;
+    width: 9px;
+    margin: -4px 0;
+    border-radius: 2px;
+}
+QSplitter::handle {
+    background: #111217;
+}
+QToolTip {
+    background: #252930;
+    color: #e8e9ea;
+    border: 1px solid #505966;
+    padding: 5px;
+}
