@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv*/
+build/
+CMakeCache.txt
+CMakeFiles/
+*.log
+*.packet
+*.qcow2
+*.jsonl
+.env
