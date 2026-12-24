@@ -23,7 +23,9 @@ rearms at zero. Each line advances one 100 ms step with a new 0.05 m/s
 request. Waiting at the prompt freezes simulated time. Use `wait` to retain
 the current scene. Scene inputs also include `obstacle`, `unknown` and `stale`.
 Redirect stdout to save CSV. The alert appears as HUMAN_REQUIRED after
-the immediate PROTECTIVE_STOP. Only take transfers supervisory authority.
+the immediate PROTECTIVE_STOP. Entering `take` transfers supervisory authority
+and applies zero velocity, including from AUTONOMOUS and READY. A clear
+`resume` is still required before a later step can move.
 
 ## Reading replay.csv
 
@@ -58,7 +60,11 @@ The silent video plots the CSV at a slower pace. Operator actions are scripted i
 
 ### Verification and safety review
 
-At implementation commit 40533af, a clean Linux Debug build passed 38/38 CTest cases. The separate vacuum suite passed 6/6 and fresh replay output matched the committed CSV byte for byte. For the Linux suite run these commands from the repository root.
+The ZIP comment records the full Git commit used to build the package. Run
+`unzip -z NeuroShield-Drawerrr.zip` to read it or `git rev-parse HEAD` in a Git
+checkout of the release. The video footer identifies the original replay
+implementation, 40533af. The release replay reproduces that CSV byte for byte.
+Run the Linux suite from the repository root.
 
 ```sh
 build_dir=$(mktemp -d)
@@ -67,6 +73,12 @@ cmake --build "$build_dir" --parallel 2
 PYTHONDONTWRITEBYTECODE=1 ctest --test-dir "$build_dir" --output-on-failure
 ```
 
-Review of [the supervisor](vacuum.cpp) and [SafetyCore](../safety.cpp) found no critical bypass in this single-process trace. Only two clear observations below the age limit permit evaluation. The stop clears core velocities before position integration. PROTECTIVE_STOP is a transition within the same step. The latch persists through takeover. Authorization requires HUMAN_CONTROL and current clearance. READY checks the next frame again.
+In [the supervisor](vacuum.cpp), both observations must be clear and below the
+age limit before a motion request reaches [SafetyCore](../safety.cpp). A stop
+clears core velocities before position integration. PROTECTIVE_STOP is a
+transition within the same step. Recovery requires HUMAN_CONTROL, current
+clearance, and finite motion intent within the velocity limit. READY checks
+the next frame again. Duplicate, regressing, and unrepresentable ticks stop
+the simulation output in every state.
 
 A shared false-clear reading can still permit motion. The fixture supplies age directly and generates fresh command sequences internally. It cannot establish actual sensor independence, operator identity, response latency or physical stopping distance. This package exercises the portable core directly and excludes the gateway and QNX runtime from its comparisons.
